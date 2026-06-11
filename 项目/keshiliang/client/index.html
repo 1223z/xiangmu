@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师课时核对系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #2d8a4e;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 10px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 250px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #2d8a4e;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #2d8a4e;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #236b3c;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: #2d8a4e;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #236b3c;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-tab {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .filter-tab:hover {
+            border-color: #2d8a4e;
+        }
+
+        .filter-tab.active {
+            background: #2d8a4e;
+            color: white;
+            border-color: #2d8a4e;
+        }
+
+        .badge {
+            background: #ff6b6b;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        .filter-tab.active .badge {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .teachers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .teacher-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+        }
+
+        .teacher-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2d8a4e, #4fb477);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .teacher-info {
+            flex: 1;
+        }
+
+        .teacher-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .teacher-meta {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .status-tag {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .card-body {
+            padding: 0 20px 20px;
+        }
+
+        .hours-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .hours-label {
+            color: #666;
+        }
+
+        .hours-value {
+            font-weight: 600;
+            color: #2d8a4e;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2d8a4e, #4fb477);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .expand-btn {
+            width: 100%;
+            padding: 10px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: background 0.3s;
+        }
+
+        .expand-btn:hover {
+            background: #e9ecef;
+        }
+
+        .card-details {
+            display: none;
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+            background: #fafafa;
+        }
+
+        .card-details.show {
+            display: block;
+        }
+
+        .warning-banner {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .courses-list {
+            margin-bottom: 15px;
+        }
+
+        .course-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .course-checkbox {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #2d8a4e;
+        }
+
+        .course-info {
+            flex: 1;
+        }
+
+        .course-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .course-hours {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .summary {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+        }
+
+        .summary-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2d8a4e;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e9ecef;
+            border-top-color: #2d8a4e;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-input {
+                flex: 1;
+            }
+
+            .filter-tabs {
+                flex-wrap: wrap;
+            }
+
+            .teachers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <h1>📚 教师课时核对系统</h1>
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="搜索教师姓名...">
+                    <button class="btn btn-primary" onclick="searchTeachers()">查询</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-tabs">
+            <div class="filter-tab active" data-status="" onclick="filterByStatus('')">
+                全部<span class="badge" id="badgeAll">0</span>
+            </div>
+            <div class="filter-tab" data-status="pending" onclick="filterByStatus('pending')">
+                待核对<span class="badge" id="badgePending">0</span>
+            </div>
+            <div class="filter-tab" data-status="verified" onclick="filterByStatus('verified')">
+                已完成<span class="badge" id="badgeVerified">0</span>
+            </div>
+            <div class="filter-tab" data-status="warning" onclick="filterByStatus('warning')">
+                异常<span class="badge" id="badgeWarning">0</span>
+            </div>
+        </div>
+
+        <div id="teachersList" class="teachers-grid">
+            <div class="loading">加载中</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentStatus = '';
+        let currentSearch = '';
+        let teachersData = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTeachers();
+            loadStatistics();
+
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchTeachers();
+                }
+            });
+        });
+
+        async function loadTeachers() {
+            try {
+                let url = `${API_BASE}/teachers`;
+                const params = new URLSearchParams();
+                
+                if (currentStatus) {
+                    params.append('status', currentStatus);
+                }
+                if (currentSearch) {
+                    params.append('name', currentSearch);
+                }
+                
+                if (params.toString()) {
+                    url += `?${params.toString()}`;
+                }
+
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.success) {
+                    teachersData = result.data;
+                    renderTeachers(teachersData);
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                showError('加载失败: ' + error.message);
+            }
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/statistics`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const stats = result.data;
+                    document.getElementById('badgeAll').textContent = stats.totalTeachers;
+                    document.getElementById('badgePending').textContent = stats.pendingTeachers;
+                    document.getElementById('badgeVerified').textContent = stats.verifiedTeachers;
+                    document.getElementById('badgeWarning').textContent = stats.warningTeachers;
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+
+        function renderTeachers(teachers) {
+            const container = document.getElementById('teachersList');
+            
+            if (teachers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <p>暂无教师数据</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = teachers.map(teacher => createTeacherCard(teacher)).join('');
+        }
+
+        function createTeacherCard(teacher) {
+            const progress = teacher.totalHours > 0 
+                ? Math.round((teacher.verifiedHours / teacher.totalHours) * 100) 
+                : 0;
+            
+            const statusClass = `status-${teacher.status}`;
+            const statusText = {
+                'pending': '待核对',
+                'verified': '已完成',
+                'warning': '异常'
+            }[teacher.status];
+
+            const coursesHtml = teacher.courses.map((course, index) => `
+                <div class="course-item">
+                    <input type="checkbox" class="course-checkbox" 
+                           data-teacher-id="${teacher._id}" 
+                           data-course-index="${index}"
+                           ${course.checked ? 'checked' : ''}
+                           onchange="updateCourseSelection('${teacher._id}', ${index}, this.checked)">
+                    <div class="course-info">
+                        <div class="course-name">${course.name}</div>
+                        <div class="course-hours">
+                            上学期: ${course.lastTermHours}课时 | 本学期: ${course.thisTermHours}课时
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const warningHtml = teacher.warning 
+                ? `<div class="warning-banner">⚠️ ${teacher.warning}</div>` 
+                : '';
+
+            const checkedCount = teacher.courses.filter(c => c.checked).length;
+            const totalCount = teacher.courses.length;
+
+            return `
+                <div class="teacher-card" id="card-${teacher._id}">
+                    <div class="card-header">
+                        <div class="avatar">${teacher.name.charAt(0)}</div>
+                        <div class="teacher-info">
+                            <div class="teacher-name">${teacher.name}</div>
+                            <div class="teacher-meta">${teacher.department} · ${teacher.title || '教师'}</div>
+                        </div>
+                        <span class="status-tag ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="hours-info">
+                            <span class="hours-label">已核对课时</span>
+                            <span class="hours-value">${teacher.verifiedHours} / ${teacher.totalHours} 课时</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                    <button class="expand-btn" onclick="toggleDetails('${teacher._id}')">
+                        展开详情 ▼
+                    </button>
+                    <div class="card-details" id="details-${teacher._id}">
+                        ${warningHtml}
+                        <div class="courses-list">
+                            ${coursesHtml}
+                        </div>
+                        <div class="summary">
+                            <div class="summary-title">核对摘要</div>
+                            <div class="summary-row">
+                                <span>课程总数</span>
+                                <span>${totalCount} 门</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>已勾选</span>
+                                <span>${checkedCount} 门</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>核对进度</span>
+                                <span>${progress}%</span>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success" onclick="submitVerify('${teacher._id}')">确认核对</button>
+                            <button class="btn btn-secondary" onclick="cancelSelection('${teacher._id}')">取消选择</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleDetails(teacherId) {
+            const details = document.getElementById(`details-${teacherId}`);
+            const btn = details.previousElementSibling;
+            
+            if (details.classList.contains('show')) {
+                details.classList.remove('show');
+                btn.textContent = '展开详情 ▼';
+            } else {
+                details.classList.add('show');
+                btn.textContent = '收起详情 ▲';
+            }
+        }
+
+        function updateCourseSelection(teacherId, courseIndex, checked) {
+            const teacher = teachersData.find(t => t._id === teacherId);
+            if (teacher) {
+                teacher.courses[courseIndex].checked = checked;
+                updateCardDisplay(teacher);
+            }
+        }
+
+        function updateCardDisplay(teacher) {
+            const checkedCount = teacher.courses.filter(c => c.checked).length;
+            const totalCount = teacher.courses.length;
+            const progress = teacher.totalHours > 0 
+                ? Math.round((teacher.verifiedHours / teacher.totalHours) * 100) 
+                : 0;
+
+            const details = document.getElementById(`details-${teacher._id}`);
+            if (details) {
+                const summary = details.querySelector('.summary');
+                if (summary) {
+                    summary.querySelector('.summary-row:nth-child(3) span:last-child').textContent = `${checkedCount} 门`;
+                    summary.querySelector('.summary-row:nth-child(4) span:last-child').textContent = `${progress}%`;
+                }
+            }
+        }
+
+        async function submitVerify(teacherId) {
+            const teacher = teachersData.find(t => t._id === teacherId);
+            if (!teacher) return;
+
+            const courseUpdates = teacher.courses.map((course, index) => ({
+                courseIndex: index,
+                checked: course.checked
+            }));
+
+            try {
+                const response = await fetch(`${API_BASE}/teachers/${teacherId}/verify`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ courseUpdates })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    const index = teachersData.findIndex(t => t._id === teacherId);
+                    if (index !== -1) {
+                        teachersData[index] = result.data;
+                        renderTeachers(teachersData);
+                    }
+                    loadStatistics();
+                    alert('核对提交成功！');
+                } else {
+                    alert('提交失败: ' + result.message);
+                }
+            } catch (error) {
+                alert('提交失败: ' + error.message);
+            }
+        }
+
+        function cancelSelection(teacherId) {
+            const teacher = teachersData.find(t => t._id === teacherId);
+            if (!teacher) return;
+
+            teacher.courses.forEach(course => {
+                course.checked = false;
+            });
+
+            const card = document.getElementById(`card-${teacherId}`);
+            const checkboxes = card.querySelectorAll('.course-checkbox');
+            checkboxes.forEach(cb => cb.checked = false);
+
+            updateCardDisplay(teacher);
+        }
+
+        function filterByStatus(status) {
+            currentStatus = status;
+            
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.status === status) {
+                    tab.classList.add('active');
+                }
+            });
+
+            loadTeachers();
+        }
+
+        function searchTeachers() {
+            currentSearch = document.getElementById('searchInput').value.trim();
+            loadTeachers();
+        }
+
+        function showError(message) {
+            const container = document.getElementById('teachersList');
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <p style="color: #dc3545;">${message}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

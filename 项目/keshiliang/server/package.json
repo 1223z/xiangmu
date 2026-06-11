@@ -1,0 +1,23 @@
+{
+  "name": "teacher-hours-verify-system",
+  "version": "1.0.0",
+  "description": "教师课时核对系统后端API",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "build": "echo 'Build completed'"
+  },
+  "keywords": ["teacher", "hours", "verify", "express", "mongodb"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "mongoose": "^7.6.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
